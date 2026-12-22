@@ -1,0 +1,103 @@
+f <- function(x) {
+x^2
+}
+x <- 2
+h <- 0.1
+forward <- (f(x+h) - f(x)) / h
+forward
+f <- function(x) {
+x^2
+}
+x <- 2
+h <- 0.1
+central <-(f(x+h) - f(x - h)) /(2*h)
+central
+# 1. Fungsi menghitung koefisien Beda Terbagi (c_0, c_1, ..., c_n)
+koefisien_newton <- function(t, P) {
+n <- length(t)
+# Buat matriks tabel beda terbagi
+tabel <- matrix(0, nrow = n, ncol = n)
+tabel[, 1] <- P  # Orde 0: f[t_i] = P_i
+# Hitung orde 1 hingga ke-(n-1)
+for (j in 2:n) {
+for (i in 1:(n - j + 1)) {
+tabel[i, j] <- (tabel[i + 1, j - 1] - tabel[i, j - 1]) / (t[i + j - 1] - t[i])
+}
+}
+# Ambil baris pertama sebagai koefisien c_0, c_1, ..., c_n
+return(list(koefisien = tabel[1, ], tabel_beda_terbagi = tabel))
+}
+# 2. Fungsi mengevaluasi nilai p_n(t*) pada tahun yang ditaksir
+interpolasi_newton <- function(t, P, t_target) {
+hasil <- koefisien_newton(t, P)
+c <- hasil$koefisien
+n <- length(t)
+# Mulai dengan c_0
+taksiran <- c[1]
+suku_perkalian <- 1
+# Tambahkan c_k * (t* - t_0)(t* - t_1)...(t* - t_{k-1})
+for (k in 2:n) {
+suku_perkalian <- suku_perkalian * (t_target - t[k - 1])
+taksiran <- taksiran + c[k] * suku_perkalian
+}
+return(taksiran)
+}
+# ==========================================
+# CONTOH PENGGUNAAN (Simulasi Data Produksi)
+# ==========================================
+# Misal kita pakai 4 titik tahun (n = 3 -> polinom derajat 3)
+tahun <- c(2004, 2005, 2007, 2008)
+produksi <- c(3450000, 3520000, 3300000, 3480000) # dalam ton (contoh ilustrasi)
+# Tahun yang ingin ditaksir (t*)
+tahun_taksir <- 2006
+# Jalankan perhitungan
+detail <- koefisien_newton(tahun, produksi)
+hasil_taksir <- interpolasi_newton(tahun, produksi, tahun_taksir)
+# Tampilkan hasil
+print("Tabel Beda Terbagi:")
+print(detail$tabel_beda_terbagi)
+cat("\nKoefisien (c_0 s/d c_n):", detail$koefisien, "\n")
+cat("Taksiran produksi tahun", tahun_taksir, ":", hasil_taksir, "ton\n")
+Tahun	Produksi	Luas panen	Curah Hujan	Kelembapan	Suhu rata²	Provinsi
+newton_interp <- function(xs, ys, x) {
+n <- length(xs); coef <- numeric(n)
+cur <- ys; coef[1] <- cur[1]
+for (j in 2:n) {
+m <- length(cur)
+cur <- (cur[2:m] - cur[1:(m-1)]) / (xs[j:n] - xs[1:(n-j+1)])
+coef[j] <- cur[1]
+}
+r <- coef[n]
+for (k in (n-1):1) r <- r*(x - xs[k]) + coef[k]
+list(nilai = r, koef = coef)
+}
+$nilai
+library(readr)
+data_sumatera_utara_1994_2020_1_ <- read_csv("~/data_sumatera_utara_1994_2020 (1).csv")
+View(data_sumatera_utara_1994_2020_1_)
+library(readr)
+data <- read_delim("data_sumatera_utara_1994_2020 (1).csv", delim = ";", locale = locale(decimal_mark = ",", grouping_mark = "."))
+data <- read_delim("../data_sumatera_utara_1994_2020 (1).csv", delim = ";", locale = locale(decimal_mark = ",", grouping_mark = "."))
+View(data)
+data_bersih <- na.omit(data)
+View(data_bersih)
+library(readr)
+data <- read_delim("../data_sumatera_utara_1994_2020 (1).csv", delim = ";", locale = locale(decimal_mark = ",", grouping_mark = "."))
+data_bersih <- na.omit(data)
+write.csv(data_bersih, "data_bersih.csv", row.names = FALSE)
+head(data_bersih)
+View(data_bersih)
+View(data_sumatera_utara_1994_2020_1_)
+View(data_bersih)
+View(data_bersih)
+library(readr)
+data <- read_delim("../data_sumatera_utara_1994_2020_1.csv", delim = ";")
+library(readr)
+data <- read_delim("/data_sumatera_utara_1994_2020_1.csv", delim = ";")
+library(readr)
+data <- read_delim(file.choose(), delim = ";")
+data_bersih <- na.omit(data)
+write.csv(data_bersih, "data_bersih.csv", row.names = FALSE)
+View(data_bersih)
+print(data_bersih)
+savehistory("~/TUGAS MATNUM LENGKAP/data_bersih.csv")
