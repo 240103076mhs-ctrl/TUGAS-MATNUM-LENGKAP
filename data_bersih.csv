@@ -1,103 +1,29 @@
-f <- function(x) {
-x^2
-}
-x <- 2
-h <- 0.1
-forward <- (f(x+h) - f(x)) / h
-forward
-f <- function(x) {
-x^2
-}
-x <- 2
-h <- 0.1
-central <-(f(x+h) - f(x - h)) /(2*h)
-central
-# 1. Fungsi menghitung koefisien Beda Terbagi (c_0, c_1, ..., c_n)
-koefisien_newton <- function(t, P) {
-n <- length(t)
-# Buat matriks tabel beda terbagi
-tabel <- matrix(0, nrow = n, ncol = n)
-tabel[, 1] <- P  # Orde 0: f[t_i] = P_i
-# Hitung orde 1 hingga ke-(n-1)
-for (j in 2:n) {
-for (i in 1:(n - j + 1)) {
-tabel[i, j] <- (tabel[i + 1, j - 1] - tabel[i, j - 1]) / (t[i + j - 1] - t[i])
-}
-}
-# Ambil baris pertama sebagai koefisien c_0, c_1, ..., c_n
-return(list(koefisien = tabel[1, ], tabel_beda_terbagi = tabel))
-}
-# 2. Fungsi mengevaluasi nilai p_n(t*) pada tahun yang ditaksir
-interpolasi_newton <- function(t, P, t_target) {
-hasil <- koefisien_newton(t, P)
-c <- hasil$koefisien
-n <- length(t)
-# Mulai dengan c_0
-taksiran <- c[1]
-suku_perkalian <- 1
-# Tambahkan c_k * (t* - t_0)(t* - t_1)...(t* - t_{k-1})
-for (k in 2:n) {
-suku_perkalian <- suku_perkalian * (t_target - t[k - 1])
-taksiran <- taksiran + c[k] * suku_perkalian
-}
-return(taksiran)
-}
-# ==========================================
-# CONTOH PENGGUNAAN (Simulasi Data Produksi)
-# ==========================================
-# Misal kita pakai 4 titik tahun (n = 3 -> polinom derajat 3)
-tahun <- c(2004, 2005, 2007, 2008)
-produksi <- c(3450000, 3520000, 3300000, 3480000) # dalam ton (contoh ilustrasi)
-# Tahun yang ingin ditaksir (t*)
-tahun_taksir <- 2006
-# Jalankan perhitungan
-detail <- koefisien_newton(tahun, produksi)
-hasil_taksir <- interpolasi_newton(tahun, produksi, tahun_taksir)
-# Tampilkan hasil
-print("Tabel Beda Terbagi:")
-print(detail$tabel_beda_terbagi)
-cat("\nKoefisien (c_0 s/d c_n):", detail$koefisien, "\n")
-cat("Taksiran produksi tahun", tahun_taksir, ":", hasil_taksir, "ton\n")
-Tahun	Produksi	Luas panen	Curah Hujan	Kelembapan	Suhu rata²	Provinsi
-newton_interp <- function(xs, ys, x) {
-n <- length(xs); coef <- numeric(n)
-cur <- ys; coef[1] <- cur[1]
-for (j in 2:n) {
-m <- length(cur)
-cur <- (cur[2:m] - cur[1:(m-1)]) / (xs[j:n] - xs[1:(n-j+1)])
-coef[j] <- cur[1]
-}
-r <- coef[n]
-for (k in (n-1):1) r <- r*(x - xs[k]) + coef[k]
-list(nilai = r, koef = coef)
-}
-$nilai
-library(readr)
-data_sumatera_utara_1994_2020_1_ <- read_csv("~/data_sumatera_utara_1994_2020 (1).csv")
-View(data_sumatera_utara_1994_2020_1_)
-library(readr)
-data <- read_delim("data_sumatera_utara_1994_2020 (1).csv", delim = ";", locale = locale(decimal_mark = ",", grouping_mark = "."))
-data <- read_delim("../data_sumatera_utara_1994_2020 (1).csv", delim = ";", locale = locale(decimal_mark = ",", grouping_mark = "."))
-View(data)
-data_bersih <- na.omit(data)
-View(data_bersih)
-library(readr)
-data <- read_delim("../data_sumatera_utara_1994_2020 (1).csv", delim = ";", locale = locale(decimal_mark = ",", grouping_mark = "."))
-data_bersih <- na.omit(data)
-write.csv(data_bersih, "data_bersih.csv", row.names = FALSE)
-head(data_bersih)
-View(data_bersih)
-View(data_sumatera_utara_1994_2020_1_)
-View(data_bersih)
-View(data_bersih)
-library(readr)
-data <- read_delim("../data_sumatera_utara_1994_2020_1.csv", delim = ";")
-library(readr)
-data <- read_delim("/data_sumatera_utara_1994_2020_1.csv", delim = ";")
-library(readr)
-data <- read_delim(file.choose(), delim = ";")
-data_bersih <- na.omit(data)
-write.csv(data_bersih, "data_bersih.csv", row.names = FALSE)
-View(data_bersih)
-print(data_bersih)
-savehistory("~/TUGAS MATNUM LENGKAP/data_bersih.csv")
+"Tahun","Produksi","Luas panen","Curah Hujan","Kelembapan","Suhu rata²","Provinsi"
+1994,"3.079.960,00",792.534,2.1665,8379,264,"Sumatera Utara"
+1995,"3.134.533,00",795.183,2.9171,8168,2658,"Sumatera Utara"
+1996,"3.136.760,00",790.051,2.3265,8131,2633,"Sumatera Utara"
+1997,"3.212.208,00",797.545,1.865,8181,2640,"Sumatera Utara"
+1998,"3.321.049,00",823.749,2.4969,8353,2716,"Sumatera Utara"
+1999,"3.451.430,00",838.626,3.0873,8456,2645,"Sumatera Utara"
+2000,"3.514.253,00",847.61,1.2895,8294,2770,"Sumatera Utara"
+2001,"3.291.515,00",801.948,3.5953,7278,2803,"Sumatera Utara"
+2002,"3.153.305,00",765.161,1.9449,7231,2845,"Sumatera Utara"
+2003,"3.403.075,00",825.188,3.1402,7208,2959,"Sumatera Utara"
+2004,"3.418.782,00",826.091,2.4069,8079,2927,"Sumatera Utara"
+2005,"3.447.394,00",822.073,77670,8380,2700,"Sumatera Utara"
+2006,"3.007.636,00",705.023,22250,8100,2780,"Sumatera Utara"
+2007,"3.265.834,00",750.232,2.513,8200,2700,"Sumatera Utara"
+2008,"3.340.794,00",748.54,2.442,8140,2690,"Sumatera Utara"
+2009,"3.527.899,00",768.407,2.184,8600,2710,"Sumatera Utara"
+2010,"3.582.302,00",754.674,1.9033,7855,2718,"Sumatera Utara"
+2011,"3.607.403,00",757.547,2.042,7900,2720,"Sumatera Utara"
+2012,"3.715.514,00",765.099,3.175,7600,2730,"Sumatera Utara"
+2013,"3.727.249,00",742.968,2.627,7867,2880,"Sumatera Utara"
+2014,"3.631.039,00",717.318,2.148,7900,2790,"Sumatera Utara"
+2015,"4.044.829,00",781.769,97590,8690,2740,"Sumatera Utara"
+2016,"4.387.035,90",423.029,2.384,8200,2765,"Sumatera Utara"
+2017,"4.669.777,50",415.675,3.19,8400,2750,"Sumatera Utara"
+2018,"2.108.284,72",408.17645,2.431,8000,2641,"Sumatera Utara"
+2019,"2.078.901,59",413.14124,1.4016,8653,2703,"Sumatera Utara"
+2020,"2.076.280,01",388.59122,1.6483,8376,2579,"Sumatera Utara"
+1993,"2.918.152,00",754.569,2.5494,838,2645,"Sumatera Utara"
